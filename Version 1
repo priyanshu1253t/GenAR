@@ -1,0 +1,37 @@
+# Version 1 Evolution: Generalizing the Reporting System
+
+This document outlines how the current Version 0 prototype would be evolved to support multiple report types (e.g., PSUR, DSUR) without requiring new code paths, focusing on configuration-driven architecture and reusability.
+
+## 1. Configurable Instructions & Section Dependencies
+
+Currently, the `pader_config` dictates the sections and required facts. In Version 1, this concept would be elevated to a robust schema system.
+
+*   **Report Schemas (JSON/YAML):** Each report type (PADER, PSUR) would have its own configuration file. This schema would define:
+    *   The sections required.
+    *   The specific instructions (prompt template) for that section.
+    *   The *dependencies* (which data points or analyses are required).
+*   **Decoupling Analyses:** Instead of the Python script calculating every possible fact upfront (as in Version 0), analyses would become modular functions.
+    *   Example: `calculate_serious_cases()`, `calculate_demographics()`.
+    *   The orchestration engine would read the report schema, identify the required dependencies across all sections, and *only* run the necessary analysis functions.
+
+## 2. Evidence Tracing
+
+A critical requirement for regulatory reports is tracing a generated claim back to the source data.
+
+*   **Implementation:** The LLM prompt would be modified to instruct the model to append citation tags referencing the specific data point used.
+*   *Prompt Addition:* "For every statistical claim, append a citation referencing the key from the 'Approved Analysis Results' dictionary (e.g.,)."
+*   **UI/Review Integration:** In the human-review interface, these citations could be highlighted, allowing the reviewer to instantly see which Python-calculated variable generated that sentence.
+
+## 3. Evaluation at Scale
+
+Evaluating 1,000 generated reports manually is impossible. We need automated, deterministic evaluation metrics.
+
+*   **Fact-Checking Scripts:** Since the "ground truth" (the calculated dictionary of facts) is known, we can write Python scripts to parse the generated Markdown.
+    *   *Check 1 (Completeness):* Did the LLM output the exact number for `total_cases` found in the dictionary?
+    *   *Check 2 (Hallucination):* Did the LLM output any percentages or numbers that do *not* exist in the dictionary?
+*   **LLM-as-a-Judge:** For qualitative aspects (tone, adherence to the specific section instructions), a separate, highly capable LLM (like GPT-4) could be used to score the output against a specific rubric, flagging reports that sound subjective rather than objective.
+
+## 4. Addressing Known Limitations
+
+*   **Expectedness:** Version 0 did not calculate expectedness due to the lack of a reference label. In Version 1, a `calculate_expectedness()` module would cross-reference the reactions against a provided Company Core Data Sheet (CCDS).
+*   **Dynamic Data Sources:** The system would be updated to accept inputs beyond CSV, connecting directly to safety databases via API or querying structured databases (SQL).
