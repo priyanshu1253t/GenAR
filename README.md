@@ -78,6 +78,15 @@ User Prompt Template:
 
 "Approved Analysis Results: {section_data} | Task Instructions: {instructions}"
 
+## Evaluation at Scale
+Evaluating a single report relies on manual review (the Human-in-the-Loop step). To evaluate 1,000 generated reports, I would implement an automated, deterministic fact-checking layer.
+
+Because the system relies on a Python `Fact Store` dict, the "ground truth" is always known. I would write a validation script that parses the LLM's generated text and asserts that:
+1. Every numerical value in the `Fact Store` appears correctly in its corresponding section.
+2. No numbers exist in the output that are *not* present in the `Fact Store` (flagging arithmetic hallucinations).
+
+Only reports that pass this strict deterministic check would be passed to the human review queue.
+
 Known Limitations (Version 0)
 Expectedness / Labeling: The system does not calculate "expectedness" because a reference CCDS/Product Label was not provided in the dataset.
 
