@@ -29,7 +29,7 @@ ollama pull llama3
 3. Execute the Pipeline:
 
 Run the provided main.py (or Jupyter Notebook). The script will ingest the dataset, calculate the metrics, ping the local Llama 3 model section-by-section, and output the Final_PADER_Report.md file.
-```
+```text
                 [Raw CSV Data] 
                       │
                       ▼
