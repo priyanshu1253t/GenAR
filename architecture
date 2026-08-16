@@ -1,0 +1,30 @@
+                 [Raw CSV Data] 
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│ 1. DETERMINISTIC ENGINE (Pandas)             │
+│ - Drops duplicate safetyreportids            │
+│ - Explodes delimited MedDRA reaction strings │
+│ - Aggregates case counts & serious outcomes  │
+└──────────────────────┬───────────────────────┘
+                       │
+               [Fact Store Dict]
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│ 2. CONTEXT ORCHESTRATOR                      │
+│ - Reads 'pader_config' template              │
+│ - Isolates specific facts for each section   │
+└──────────────────────┬───────────────────────┘
+                       │
+              [Scoped Prompt per Section]
+                       │
+                       ▼
+┌──────────────────────────────────────────────┐
+│ 3. GENERATION ENGINE (Ollama / Llama 3)      │
+│ - Temperature: 0.0 (Strict determinism)      │
+│ - Translates facts into regulatory prose     │
+└──────────────────────┬───────────────────────┘
+                       │
+                       ▼
+             [Final PADER Markdown]
