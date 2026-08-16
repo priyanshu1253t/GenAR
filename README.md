@@ -13,25 +13,26 @@ The core philosophy of this architecture is **Deterministic Math, Generative Pro
 This system is designed to run entirely locally using Ollama to ensure zero data leakage of sensitive medical records to third-party APIs.
 
 **1. Install Dependencies:**
-bash
+
+```bash
 sudo apt-get install -y zstd
-curl -fsSL [https://ollama.com/install.sh](https://ollama.com/install.sh) | sh
+curl -fsSL https://ollama.com/install.sh | sh
 pip install ollama pandas numpy
+```
 
+**2. Start the Local LLM Server:**
 
-** 2. Start the Local LLM Server:
-Bash
+```Bash
 ollama serve &
 ollama pull llama3
-
+```
 3. Execute the Pipeline:
-Run the provided main.py (or Jupyter Notebook). The script will ingest the dataset, calculate the metrics, ping the local Llama 3 model section-by-section, and output the Final_PADER_Report.md file.
 
-System Architecture
-Plaintext
-             [Raw CSV Data] 
-                   │
-                   ▼
+Run the provided main.py (or Jupyter Notebook). The script will ingest the dataset, calculate the metrics, ping the local Llama 3 model section-by-section, and output the Final_PADER_Report.md file.
+```
+                [Raw CSV Data] 
+                      │
+                      ▼
 ┌──────────────────────────────────────────────┐
 │ 1. DETERMINISTIC ENGINE (Pandas)             │
 │ - Drops duplicate safetyreportids            │
@@ -59,6 +60,9 @@ Plaintext
                        │
                        ▼
              [Final PADER Markdown]
+
+```
+
 Design Decisions & "Why"
 1. Where AI is Used vs. Deterministic Code
 
@@ -88,13 +92,13 @@ Only reports that pass this strict deterministic check would be passed to the hu
 
 Key Prompts
 System Prompt:
-
+```
 "You are an expert regulatory medical writer... DO NOT include meta-talk... ONLY state facts explicitly provided in the analysis results. DO NOT calculate or invent unsupplied percentages or medical conclusions."
-
+```
 User Prompt Template:
-
+```
 "Approved Analysis Results: {section_data} | Task Instructions: {instructions}"
-
+```
 Known Limitations (Version 0)
 Expectedness / Labeling: The system does not calculate "expectedness" because a reference CCDS/Product Label was not provided in the dataset.
 
